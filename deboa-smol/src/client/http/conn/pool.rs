@@ -61,7 +61,7 @@ impl Default for HttpConnectionPool {
     fn default() -> Self {
         Self {
             max_idle_connections: 5,
-            keep_alive_duration: Duration::from_mins(5),
+            keep_alive_duration: Duration::from_secs(300),
             connections: HashMap::new(),
         }
     }
@@ -72,7 +72,7 @@ impl HttpConnectionPool {
     pub fn builder() -> HttpConnectionPoolBuilder {
         HttpConnectionPoolBuilder {
             max_idle_connections: 5,
-            keep_alive_duration: Duration::from_mins(5),
+            keep_alive_duration: Duration::from_secs(300),
         }
     }
 
@@ -149,13 +149,13 @@ impl deboa::conn::HttpConnectionPool for HttpConnectionPool {
         {
             dns_response
                 .addresses()
-                .into_iter()
+                .iter()
                 .filter(|ip| ip.is_ipv4())
                 .collect::<Vec<_>>()
         } else {
             dns_response
                 .addresses()
-                .into_iter()
+                .iter()
                 .filter(|ip| ip.is_ipv6())
                 .collect::<Vec<_>>()
         };
