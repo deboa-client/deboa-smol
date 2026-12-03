@@ -94,14 +94,12 @@ pub async fn tls_mock_server() -> EasyHttpMock<VetisAdapter> {
         .build();
 
     let server = EasyHttpMock::new(config);
-    let server = match server {
+    match server {
         Ok(server) => server,
         Err(err) => {
             panic!("Failed to create mock server: {}", err);
         }
-    };
-
-    server
+    }
 }
 
 #[cfg(not(any(feature = "rust-tls", feature = "native-tls")))]
