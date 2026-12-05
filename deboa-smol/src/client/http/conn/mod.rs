@@ -22,20 +22,32 @@ use crate::client::tls;
 use crate::client::tls::rustls::tcp::connect as tls_connect;
 #[cfg(feature = "http3")]
 use crate::client::tls::rustls::udp::connect as quinn_connect;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use crate::io::ReaderStream;
 use crate::rt::stream::SmolStream;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use async_compression::futures::bufread::{BrotliDecoder, DeflateDecoder, GzipDecoder, ZstdDecoder};
 use deboa::request::Http1Request;
 #[cfg(feature = "http2")]
 use deboa::request::Http2Request;
 use deboa::{
+    Result,
     conn::{ConnectionConfig, HttpConnectionDispatcher, ProtoConnection},
     errors::{ConnectionError, DeboaError, RequestError},
     response::DeboaResponse,
-    Result,
 };
 #[cfg(feature = "http3")]
 use deboa_h3::generic::Http3Request;
 use futures_timeout::TimeoutFutureExt;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use futures_util::TryStreamExt as _;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use http::{HeaderMap, header::CONTENT_ENCODING};
 use http::{Request, Version};
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use http_body_util::BodyExt as _;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+use hyper::body::{Frame, Incoming};
 use hyper_body_utils::HttpBody;
 use smol::{Task, net::TcpStream};
 use std::{marker::PhantomData, net::IpAddr, time::Duration};
@@ -107,7 +119,20 @@ impl DeboaConnection {
                     })?
                     .into_parts();
 
-                Ok(DeboaResponse::new(http::Response::from_parts(parts, HttpBody::incoming(body))))
+                if cfg!(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )) {
+                    let body = decode_body_if_needed(&parts.headers, body).await?;
+                    Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
+                } else {
+                    Ok(DeboaResponse::new(http::Response::from_parts(
+                        parts,
+                        HttpBody::incoming(body),
+                    )))
+                }
             }
             #[cfg(feature = "http2")]
             DeboaConnection::Http2(conn) => {
@@ -120,19 +145,46 @@ impl DeboaConnection {
                     })?
                     .into_parts();
 
-                Ok(DeboaResponse::new(http::Response::from_parts(parts, HttpBody::incoming(body))))
+                if cfg!(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )) {
+                    let body = decode_body_if_needed(&parts.headers, body).await?;
+                    Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
+                } else {
+                    Ok(DeboaResponse::new(http::Response::from_parts(
+                        parts,
+                        HttpBody::incoming(body),
+                    )))
+                }
             }
             #[cfg(feature = "http3")]
             DeboaConnection::Http3(conn) => {
-                let response = conn
+                let (parts, body) = conn
                     .sender
                     .send_request(request)
                     .await
                     .map_err(|e| {
                         DeboaError::Request(RequestError::Send { message: e.to_string() })
-                    })?;
+                    })?
+                    .into_parts();
 
-                Ok(DeboaResponse::new(response))
+                if cfg!(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )) {
+                    let body = decode_body_if_needed(&parts.headers, body).await?;
+                    Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
+                } else {
+                    Ok(DeboaResponse::new(http::Response::from_parts(
+                        parts,
+                        HttpBody::incoming(body),
+                    )))
+                }
             }
             #[allow(unreachable_patterns, clippy::needless_return)]
             _ => {
@@ -183,6 +235,44 @@ pub struct BaseHttpConnection<Sender, ReqBody, ResBody> {
 impl<Sender, ReqBody, ResBody> BaseHttpConnection<Sender, ReqBody, ResBody> {
     pub(crate) fn new(sender: Sender, handle: Task<Result<()>>) -> Self {
         Self { sender, handle, req_body: PhantomData, res_body: PhantomData }
+    }
+}
+
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
+async fn decode_body_if_needed(headers: &HeaderMap, body: Incoming) -> Result<HttpBody> {
+    if headers.contains_key(CONTENT_ENCODING) {
+        let input_stream = body
+            .into_data_stream()
+            .map_err(|err| std::io::Error::other(err.to_string()))
+            .into_async_read();
+        let encoding = headers
+            .get(CONTENT_ENCODING)
+            .expect("Missing transfe encoding!");
+        match encoding.as_bytes() {
+            b"br" => {
+                let decoder = BrotliDecoder::new(input_stream);
+                let output_stream = ReaderStream::new(decoder);
+                Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
+            }
+            b"deflate" => {
+                let decoder = DeflateDecoder::new(input_stream);
+                let output_stream = ReaderStream::new(decoder);
+                Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
+            }
+            b"gzip" => {
+                let decoder = GzipDecoder::new(input_stream);
+                let output_stream = ReaderStream::new(decoder);
+                Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
+            }
+            b"zstd" => {
+                let decoder = ZstdDecoder::new(input_stream);
+                let output_stream = ReaderStream::new(decoder);
+                Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
+            }
+            _ => Err(DeboaError::Header { message: "Invalid encoding!".to_string() }),
+        }
+    } else {
+        Ok(HttpBody::incoming(body))
     }
 }
 
@@ -257,7 +347,7 @@ pub async fn create_secure_connection<'a>(
 pub async fn create_secure_connection<'a>(
     ip: &IpAddr,
     config: &'a ConnectionConfig<'a, DeboaIdentity, DeboaCertificate>,
-) -> Result<DeboaConnection> {     
+) -> Result<DeboaConnection> {
     let conn = if !config.prior_knowledge() {
         DeboaConnection::http1(Http1Connection::connect(tls_connect(ip, config).await?).await?)
     } else {

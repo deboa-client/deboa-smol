@@ -33,10 +33,20 @@ default = [
   "default-rustls-provider",
   "default-rustls-verifier",
   "websockets",
+  "brotli",
+  "deflate",
+  "gzip",
+  "zstd"  
 ]
 
 cookies = ["deboa/cookie"]
 multipart = ["deboa-multipart/multi-threaded"]
+
+# compression
+brotli = ["async-compression/brotli", "dep:futures-util", "dep:bytes"]
+deflate = ["async-compression/deflate", "dep:futures-util", "dep:bytes"]
+gzip = ["async-compression/gzip", "dep:futures-util", "dep:bytes"]
+zstd = ["async-compression/zstd", "dep:futures-util", "dep:bytes"]
 
 # tls
 rust-tls = [
@@ -57,10 +67,14 @@ __platform_rustls_verifier = ["dep:rustls-platform-verifier"]
 no-provider = []
 aws-lc-rustls-provider = ["__rustls_aws_lc_rs"]
 ring-rustls-provider = ["__rustls_ring"]
+graviola-rustls-provider = ["__rustls_graviola"]
+symcrypt-rustls-provider = ["__rustls_symcrypt"]
 
 default-rustls-provider = ["__rustls_aws_lc_rs"]
 __rustls_aws_lc_rs = ["futures-rustls/aws-lc-rs", "quinn/rustls-aws-lc-rs"]
 __rustls_ring = ["futures-rustls/ring", "quinn/rustls-ring"]
+__rustls_graviola = ["dep:futures-rustls", "dep:rustls-graviola"]
+__rustls_symcrypt = ["dep:futures-rustls", "dep:rustls-symcrypt"]
 
 native-tls = ["async-native-tls-ext/runtime-smol"]
 
@@ -78,7 +92,9 @@ http3 = [
 websockets = ["deboa-ws/runtime-smol"]
 
 [dependencies]
+async-compression = { workspace = true, optional = true, features = ["futures-io"] }
 async-native-tls-ext = { workspace = true, optional = true, default-features = false }
+bytes = { workspace = true, optional = true }
 deboa.workspace = true
 deboa-h3 = { workspace = true, optional = true }
 deboa-multipart = { workspace = true, optional = true }
@@ -87,10 +103,12 @@ deboa-ws =  { workspace = true, optional = true, default-features = false }
 futures = { workspace = true, optional = true, default-features = false }
 futures-rustls = { workspace = true, optional = true, default-features = false }
 futures-timeout = { workspace = true }
+futures-util = { workspace = true, optional = true }
 h3 = { workspace = true, optional = true, default-features = false }
 h3-quinn = { workspace = true, optional = true, default-features = false }
 hashbrown.workspace = true
 http.workspace = true
+http-body-util.workspace = true
 hyper = { workspace = true, features = ["client"], default-features = false }
 hyper-body-utils.workspace = true
 hyper-util.workspace = true
@@ -103,6 +121,8 @@ rustls = { workspace = true, optional = true, default-features = false, features
   "tls12",
   "prefer-post-quantum",
 ] }
+rustls-graviola = { workspace = true, optional = true }
+rustls-symcrypt = { workspace = true, optional = true }
 rustls-native-certs = { workspace = true, optional = true, default-features = false }
 rustls-pki-types = { workspace = true, optional = true, default-features = false }
 rustls-platform-verifier = { workspace = true, optional = true, default-features = false }

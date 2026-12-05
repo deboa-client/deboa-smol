@@ -56,6 +56,8 @@ pub use hyper_body_utils::*;
 pub mod cert;
 /// Internal module for HTTP and Websockets clients implementations.
 pub mod client;
+/// IO module
+pub mod io;
 /// Internal runtime module for Smol-based HTTP client implementation.
 pub(crate) mod rt;
 
