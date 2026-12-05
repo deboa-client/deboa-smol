@@ -131,7 +131,7 @@ impl deboa::conn::HttpConnectionPool for HttpConnectionPool {
             return Ok(self
                 .connections
                 .get_mut(&key)
-                .unwrap());
+                .expect("Could not find connection!"));
         }
 
         log::debug!("Creating new connection for {}", key);
@@ -192,6 +192,6 @@ impl deboa::conn::HttpConnectionPool for HttpConnectionPool {
         Ok(self
             .connections
             .get_mut(&key)
-            .unwrap())
+            .expect("Could not find connection!"))
     }
 }

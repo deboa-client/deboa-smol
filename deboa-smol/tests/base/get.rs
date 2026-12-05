@@ -201,3 +201,28 @@ async fn test_fetch_from_str(
 ) -> TestResult<()> {
     deboa_test_utils::base::get::test_fetch_from_str(&create_client, &mut create_server.await, protocol_version).await
 }
+
+#[rstest]
+#[test_attr(apply(test))]
+async fn test_get_brotli_compressed(create_client: Client) -> TestResult<()> {
+    deboa_test_utils::base::get::test_get_brotli_compressed(&create_client, "brotli", "br").await
+}
+
+#[rstest]
+#[test_attr(apply(test))]
+async fn test_get_gzip_compressed(create_client: Client) -> TestResult<()> {
+    deboa_test_utils::base::get::test_get_brotli_compressed(&create_client, "gzip", "gzip").await
+}
+
+#[rstest]
+#[test_attr(apply(test))]
+async fn test_get_zstd_compressed(create_client: Client) -> TestResult<()> {
+    deboa_test_utils::base::get::test_get_brotli_compressed(&create_client, "zstd", "zstd").await
+}
+
+#[rstest]
+#[test_attr(apply(test))]
+async fn test_get_deflate_compressed(create_client: Client) -> TestResult<()> {
+    deboa_test_utils::base::get::test_get_brotli_compressed(&create_client, "deflate", "deflate")
+        .await
+}
