@@ -121,21 +121,25 @@ impl DeboaConnection {
                     })?
                     .into_parts();
 
-                if cfg!(any(
+                #[cfg(any(
                     feature = "brotli",
                     feature = "zstd",
                     feature = "gzip",
                     feature = "deflate"
-                )) {
+                ))]
+                {
                     let body =
                         decode_body_if_needed(&parts.headers, HttpBody::incoming(body)).await?;
                     Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
-                } else {
-                    Ok(DeboaResponse::new(http::Response::from_parts(
-                        parts,
-                        HttpBody::incoming(body),
-                    )))
                 }
+
+                #[cfg(not(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )))]
+                Ok(DeboaResponse::new(http::Response::from_parts(parts, HttpBody::incoming(body))))
             }
             #[cfg(feature = "http2")]
             DeboaConnection::Http2(conn) => {
@@ -148,21 +152,25 @@ impl DeboaConnection {
                     })?
                     .into_parts();
 
-                if cfg!(any(
+                #[cfg(any(
                     feature = "brotli",
                     feature = "zstd",
                     feature = "gzip",
                     feature = "deflate"
-                )) {
+                ))]
+                {
                     let body =
                         decode_body_if_needed(&parts.headers, HttpBody::incoming(body)).await?;
                     Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
-                } else {
-                    Ok(DeboaResponse::new(http::Response::from_parts(
-                        parts,
-                        HttpBody::incoming(body),
-                    )))
                 }
+
+                #[cfg(not(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )))]
+                Ok(DeboaResponse::new(http::Response::from_parts(parts, HttpBody::incoming(body))))
             }
             #[cfg(feature = "http3")]
             DeboaConnection::Http3(conn) => {
@@ -175,20 +183,24 @@ impl DeboaConnection {
                     })?
                     .into_parts();
 
-                if cfg!(any(
+                #[cfg(any(
                     feature = "brotli",
                     feature = "zstd",
                     feature = "gzip",
                     feature = "deflate"
-                )) {
+                ))]
+                {
                     let body = decode_body_if_needed(&parts.headers, body).await?;
                     Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
-                } else {
-                    Ok(DeboaResponse::new(http::Response::from_parts(
-                        parts,
-                        HttpBody::incoming(body),
-                    )))
                 }
+
+                #[cfg(not(any(
+                    feature = "brotli",
+                    feature = "zstd",
+                    feature = "gzip",
+                    feature = "deflate"
+                )))]
+                Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
             }
             #[allow(unreachable_patterns, clippy::needless_return)]
             _ => {
