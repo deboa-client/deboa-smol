@@ -1,15 +1,15 @@
 #![allow(unused_variables)]
 use crate::common::helpers::{create_client, create_server, protocol_version};
+use deboa::TestResult;
 #[cfg(feature = "rust-tls")]
 use deboa::cert::IdentityExt as _;
 #[cfg(any(feature = "rust-tls", feature = "native-tls"))]
 use deboa::cert::{CertificateExt as _, ContentEncoding};
-use deboa::TestResult;
 use deboa_smol::{
-    cert::{DeboaCertificate, DeboaIdentity},
     Client,
+    cert::{DeboaCertificate, DeboaIdentity},
 };
-use easyhttpmock_vetis_smol::{vetis_adapter::VetisAdapter, EasyHttpMock};
+use easyhttpmock_vetis_smol::{EasyHttpMock, vetis_adapter::VetisAdapter};
 use macro_rules_attribute::apply;
 use rstest::*;
 use smol_macros::test;
@@ -40,7 +40,7 @@ async fn test_get_http_skip_verification(
             deboa_test_utils::common::helpers::CA_CERT,
             ContentEncoding::DER,
         ))
-        .prior_knowledge(true)        
+        .prior_knowledge(true)
         .skip_cert_verification(true)
         .build();
 
@@ -93,7 +93,7 @@ async fn test_get_http_mutual_authentication(
             ContentEncoding::DER,
         ))
         .identity(identity)
-        .prior_knowledge(true)        
+        .prior_knowledge(true)
         .build();
 
     deboa_test_utils::base::get::test_get_http_mutual_authentication(
@@ -123,7 +123,7 @@ async fn test_get_http_mutual_authentication_with_password(
             ContentEncoding::DER,
         ))
         .identity(identity)
-        .prior_knowledge(true)        
+        .prior_knowledge(true)
         .build();
 
     deboa_test_utils::base::get::test_get_http_mutual_authentication(
@@ -189,7 +189,12 @@ async fn test_try_into(
     #[future] create_server: EasyHttpMock<VetisAdapter>,
     protocol_version: http::Version,
 ) -> TestResult<()> {
-    deboa_test_utils::base::get::test_try_into(&create_client, &mut create_server.await, protocol_version).await
+    deboa_test_utils::base::get::test_try_into(
+        &create_client,
+        &mut create_server.await,
+        protocol_version,
+    )
+    .await
 }
 
 #[rstest]
@@ -199,7 +204,12 @@ async fn test_fetch_from_str(
     #[future] create_server: EasyHttpMock<VetisAdapter>,
     protocol_version: http::Version,
 ) -> TestResult<()> {
-    deboa_test_utils::base::get::test_fetch_from_str(&create_client, &mut create_server.await, protocol_version).await
+    deboa_test_utils::base::get::test_fetch_from_str(
+        &create_client,
+        &mut create_server.await,
+        protocol_version,
+    )
+    .await
 }
 
 #[rstest]

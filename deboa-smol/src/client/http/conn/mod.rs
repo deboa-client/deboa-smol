@@ -26,7 +26,9 @@ use crate::client::tls::rustls::udp::connect as quinn_connect;
 use crate::io::ReaderStream;
 use crate::rt::stream::SmolStream;
 #[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
-use async_compression::futures::bufread::{BrotliDecoder, DeflateDecoder, GzipDecoder, ZstdDecoder};
+use async_compression::futures::bufread::{
+    BrotliDecoder, DeflateDecoder, GzipDecoder, ZstdDecoder,
+};
 use deboa::request::Http1Request;
 #[cfg(feature = "http2")]
 use deboa::request::Http2Request;
@@ -47,7 +49,7 @@ use http::{Request, Version};
 #[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
 use http_body_util::BodyExt as _;
 #[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
-use hyper::body::{Frame, Incoming};
+use hyper::body::Frame;
 use hyper_body_utils::HttpBody;
 use smol::{Task, net::TcpStream};
 use std::{marker::PhantomData, net::IpAddr, time::Duration};
@@ -125,7 +127,8 @@ impl DeboaConnection {
                     feature = "gzip",
                     feature = "deflate"
                 )) {
-                    let body = decode_body_if_needed(&parts.headers, body).await?;
+                    let body =
+                        decode_body_if_needed(&parts.headers, HttpBody::incoming(body)).await?;
                     Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
                 } else {
                     Ok(DeboaResponse::new(http::Response::from_parts(
@@ -151,7 +154,8 @@ impl DeboaConnection {
                     feature = "gzip",
                     feature = "deflate"
                 )) {
-                    let body = decode_body_if_needed(&parts.headers, body).await?;
+                    let body =
+                        decode_body_if_needed(&parts.headers, HttpBody::incoming(body)).await?;
                     Ok(DeboaResponse::new(http::Response::from_parts(parts, body)))
                 } else {
                     Ok(DeboaResponse::new(http::Response::from_parts(
@@ -239,7 +243,7 @@ impl<Sender, ReqBody, ResBody> BaseHttpConnection<Sender, ReqBody, ResBody> {
 }
 
 #[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
-async fn decode_body_if_needed(headers: &HeaderMap, body: Incoming) -> Result<HttpBody> {
+async fn decode_body_if_needed(headers: &HeaderMap, body: HttpBody) -> Result<HttpBody> {
     if headers.contains_key(CONTENT_ENCODING) {
         let input_stream = body
             .into_data_stream()
@@ -272,7 +276,7 @@ async fn decode_body_if_needed(headers: &HeaderMap, body: Incoming) -> Result<Ht
             _ => Err(DeboaError::Header { message: "Invalid encoding!".to_string() }),
         }
     } else {
-        Ok(HttpBody::incoming(body))
+        Ok(body)
     }
 }
 

@@ -3,10 +3,10 @@ use crate::{
     rt::{executor::SmolExecutor, stream::SmolStream},
 };
 use deboa::{
+    Result,
     conn::{HttpConnection, ProtoConnection},
     errors::{ConnectionError, DeboaError},
     request::Http2Request,
-    Result,
 };
 use http::version::Version;
 use hyper::client::conn::http2::handshake;
@@ -35,8 +35,11 @@ impl ProtoConnection for Http2Connection {
                 DeboaError::Connection(ConnectionError::Handshake { message: e.to_string() })
             })?;
 
-        let handle  = smol::spawn(async move {
-            conn.await.map_err(|e | DeboaError::Connection(ConnectionError::Tcp { message: e.to_string() }))
+        let handle = smol::spawn(async move {
+            conn.await
+                .map_err(|e| {
+                    DeboaError::Connection(ConnectionError::Tcp { message: e.to_string() })
+                })
         });
 
         Ok(BaseHttpConnection::new(sender, handle))

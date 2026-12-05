@@ -3,9 +3,9 @@
 //! This module provides DNS resolution functionality for the Deboa HTTP client.
 
 use deboa::{
+    Result,
     dns::{DnsResolver, DnsResponse},
     errors::{DeboaError::Dns, DnsError},
-    Result,
 };
 use rand::seq::SliceRandom;
 use smol::net::resolve;

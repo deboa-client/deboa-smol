@@ -2,14 +2,14 @@
 #[cfg(any(feature = "rust-tls", feature = "native-tls"))]
 use deboa::cert::{CertificateExt as _, ContentEncoding};
 #[cfg(any(feature = "rust-tls", feature = "native-tls"))]
-use deboa_smol::{cert::DeboaCertificate, Client};
+use deboa_smol::{Client, cert::DeboaCertificate};
 use deboa_test_utils::common::helpers::CA_CERT;
 #[cfg(any(feature = "rust-tls", feature = "native-tls"))]
 use deboa_test_utils::common::helpers::{SERVER_CERT, SERVER_KEY};
 use easyhttpmock_vetis_smol::{
+    EasyHttpMock,
     config::EasyHttpMockConfig,
     vetis_adapter::{VetisAdapter, VetisAdapterConfig},
-    EasyHttpMock,
 };
 use http::Version;
 use rstest::fixture;
@@ -22,7 +22,7 @@ pub(crate) const SKIP_CERT_VERIFICATION: bool = cfg!(feature = "native-tls");
 #[fixture]
 pub(crate) const fn protocol_version() -> Version {
     #[cfg(not(any(feature = "http2", feature = "http3")))]
-    return Version::HTTP_11;    
+    return Version::HTTP_11;
     #[cfg(feature = "http2")]
     return Version::HTTP_2;
     #[cfg(feature = "http3")]

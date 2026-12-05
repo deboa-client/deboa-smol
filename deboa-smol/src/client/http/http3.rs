@@ -1,8 +1,8 @@
 use crate::client::http::conn::{BaseHttpConnection, Http3Connection};
 use deboa::{
+    Result,
     conn::{HttpConnection, ProtoConnection},
     errors::{ConnectionError, DeboaError},
-    Result,
 };
 use deboa_h3::generic::{Http3Request, SendRequest};
 use futures::future;
@@ -32,8 +32,10 @@ impl ProtoConnection for Http3Connection {
 
         let handle = smol::spawn(async move {
             let error = future::poll_fn(|cx| conn.poll_close(cx)).await;
-            if ! error.is_h3_no_error() {
-                return Err(DeboaError::Connection(ConnectionError::Udp { message: error.to_string() }))
+            if !error.is_h3_no_error() {
+                return Err(DeboaError::Connection(ConnectionError::Udp {
+                    message: error.to_string(),
+                }));
             }
             Ok(())
         });
