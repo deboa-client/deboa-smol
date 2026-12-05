@@ -98,7 +98,8 @@ impl deboa::cert::Identity for DeboaIdentity {
     }
 
     fn encoding(&self) -> Option<&ContentEncoding> {
-        self.encoding.as_ref()
+        self.encoding
+            .as_ref()
     }
 }
 

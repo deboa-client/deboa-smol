@@ -88,7 +88,7 @@ impl<'a> TlsConnectionBuilder<'a> {
                         config.with_root_certificates(root_store)
                     } else {
                         config.with_root_certificates(root_store)
-                    }                
+                    }
                 };
 
                 #[cfg(feature = "__platform_rustls_verifier")]
