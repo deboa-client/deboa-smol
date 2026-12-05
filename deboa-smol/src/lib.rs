@@ -35,9 +35,9 @@ use crate::{
     client::{dns::DefaultDnsResolver, http::conn::pool::HttpConnectionPool},
 };
 
+pub use deboa::conn;
 #[cfg(feature = "cookies")]
 pub use deboa::cookie;
-pub use deboa::conn;
 pub use deboa::dns;
 pub use deboa::errors;
 pub use deboa::form;
@@ -45,7 +45,7 @@ pub use deboa::request;
 pub use deboa::response;
 pub use deboa::serde;
 pub use deboa::url;
-pub use deboa::{ClientBuilder, InnerClient, HttpClient, Result, TestResult};
+pub use deboa::{ClientBuilder, HttpClient, InnerClient, Result, TestResult};
 
 #[cfg(feature = "multipart")]
 pub use deboa_multipart::*;
@@ -56,6 +56,7 @@ pub use hyper_body_utils::*;
 pub mod cert;
 /// Internal module for HTTP and Websockets clients implementations.
 pub mod client;
+#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
 /// IO module
 pub mod io;
 /// Internal runtime module for Smol-based HTTP client implementation.
