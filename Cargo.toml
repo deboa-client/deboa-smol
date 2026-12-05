@@ -18,7 +18,7 @@ async-compression = "0.4.54"
 async-native-tls-ext = { version = "0.6.0" }
 bytes = { version = "1.12.2" }
 caramelo = "0.1.5"
-deboa = { version = "0.1.5" }
+deboa = { version = "0.1.7" }
 deboa-h3 = { version = "0.1.3" }
 deboa-multipart = { version = "0.1.0" }
 deboa-test-utils = { path = "deboa-test-utils" }
