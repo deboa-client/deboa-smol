@@ -51,18 +51,18 @@ multipart = ["deboa-multipart/multi-threaded"]
 # compression
 brotli = [
   "async-compression/brotli",
-  "dep:futures-util",
+  "futures-util/io",
   "dep:bytes",
   "deboa/brotli",
 ]
 deflate = [
   "async-compression/zlib",
-  "dep:futures-util",
+  "futures-util/io",
   "dep:bytes",
   "deboa/deflate",
 ]
-gzip = ["async-compression/gzip", "dep:futures-util", "dep:bytes", "deboa/gzip"]
-zstd = ["async-compression/zstd", "dep:futures-util", "dep:bytes", "deboa/zstd"]
+gzip = ["async-compression/gzip", "futures-util/io", "dep:bytes", "deboa/gzip"]
+zstd = ["async-compression/zstd", "futures-util/io", "dep:bytes", "deboa/zstd"]
 
 # tls
 rust-tls = [
