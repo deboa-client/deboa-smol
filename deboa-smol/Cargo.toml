@@ -56,7 +56,7 @@ brotli = [
   "deboa/brotli",
 ]
 deflate = [
-  "async-compression/deflate",
+  "async-compression/zlib",
   "dep:futures-util",
   "dep:bytes",
   "deboa/deflate",
