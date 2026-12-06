@@ -269,21 +269,25 @@ async fn decode_body_if_needed(headers: &HeaderMap, body: HttpBody) -> Result<Ht
             .get(CONTENT_ENCODING)
             .expect("Missing transfe encoding!");
         match encoding.as_bytes() {
+            #[cfg(feature = "brotli")]
             b"br" => {
                 let decoder = BrotliDecoder::new(input_stream);
                 let output_stream = ReaderStream::new(decoder);
                 Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
             }
+            #[cfg(feature = "deflate")]
             b"deflate" => {
                 let decoder = ZlibDecoder::new(input_stream);
                 let output_stream = ReaderStream::new(decoder);
                 Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
             }
+            #[cfg(feature = "gzip")]
             b"gzip" => {
                 let decoder = GzipDecoder::new(input_stream);
                 let output_stream = ReaderStream::new(decoder);
                 Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
             }
+            #[cfg(feature = "zstd")]
             b"zstd" => {
                 let decoder = ZstdDecoder::new(input_stream);
                 let output_stream = ReaderStream::new(decoder);
