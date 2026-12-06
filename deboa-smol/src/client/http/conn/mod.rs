@@ -25,10 +25,14 @@ use crate::client::tls::rustls::udp::connect as quinn_connect;
 #[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
 use crate::io::ReaderStream;
 use crate::rt::stream::SmolStream;
-#[cfg(any(feature = "brotli", feature = "zstd", feature = "gzip", feature = "deflate"))]
-use async_compression::futures::bufread::{
-    BrotliDecoder, DeflateDecoder, GzipDecoder, ZstdDecoder,
-};
+#[cfg(feature = "brotli")]
+use async_compression::futures::bufread::BrotliDecoder;
+#[cfg(feature = "gzip")]
+use async_compression::futures::bufread::GzipDecoder;
+#[cfg(feature = "deflate")]
+use async_compression::futures::bufread::ZlibDecoder;
+#[cfg(feature = "zstd")]
+use async_compression::futures::bufread::ZstdDecoder;
 use deboa::request::Http1Request;
 #[cfg(feature = "http2")]
 use deboa::request::Http2Request;
@@ -271,7 +275,7 @@ async fn decode_body_if_needed(headers: &HeaderMap, body: HttpBody) -> Result<Ht
                 Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
             }
             b"deflate" => {
-                let decoder = DeflateDecoder::new(input_stream);
+                let decoder = ZlibDecoder::new(input_stream);
                 let output_stream = ReaderStream::new(decoder);
                 Ok(HttpBody::stream(output_stream.map_ok(Frame::data)))
             }
