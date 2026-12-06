@@ -28,6 +28,11 @@ features = [
   "rust-tls",
   "default-rustls-provider",
   "default-rustls-verifier",
+  "websockets",
+  "brotli",
+  "deflate",
+  "gzip",
+  "zstd",
 ]
 
 [features]
@@ -103,7 +108,7 @@ http3 = [
   "hyper-body-utils/h3",
 ]
 
-websockets = ["deboa-ws/runtime-smol"]
+websockets = ["dep:deboa-ws", "deboa-ws/runtime-smol"]
 
 [dependencies]
 async-compression = { workspace = true, optional = true, features = [

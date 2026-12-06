@@ -6,7 +6,3 @@ semver_check_features = [["default"]]
 name = "deboa-test-utils"
 release = false
 publish = false
-
-[[package]]
-name = "deboa-ws"
-semver_check_features = [["runtime-smol"]]
