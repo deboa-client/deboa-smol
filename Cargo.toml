@@ -17,8 +17,8 @@ rust-version = "1.85.0"
 async-compression = "0.4.54"
 async-native-tls-ext = { version = "0.6.0" }
 bytes = { version = "1.12.2" }
-caramelo = "0.1.5"
-deboa = { version = "0.1.7" }
+caramelo = "0.1.6"
+deboa = { version = "0.1.8" }
 deboa-h3 = { version = "0.1.4" }
 deboa-multipart = { version = "0.1.1" }
 deboa-test-utils = { path = "deboa-test-utils" }
