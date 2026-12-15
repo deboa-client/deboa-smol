@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["http", "networking", "client", "fetch", "rest-client"]
 publish = true
-rust-version = "1.85.0"
+rust-version = "1.86.0"
 
 [package.metadata.cargo-machete]
 ignored = [
